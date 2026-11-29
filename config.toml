@@ -7,7 +7,7 @@ nome = "Ayla Carvalho"
 nome_linhas = ["Ayla", "Carvalho"]
 descricao = "Esculturas em 3D e pintura."
 # Endereço final do site (usado na prévia ao compartilhar em redes sociais).
-endereco = ""
+endereco = "https://ayla-carvalho.github.io"
 # E-mail de contato. Deixe vazio ("") para não mostrar.
 contato = ""
 # WhatsApp do "Fale conosco": só números, com 55 + DDD. Não aparece escrito no site.
