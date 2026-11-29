@@ -13,15 +13,16 @@
 }
 
 :root {
-  --fundo: #F6F3F9;        /* quase branco, com um toque de lilás */
+  --fundo: #E5D6F5;        /* lilás */
   --tinta: #241B2F;        /* texto */
   --suave: #5F5669;        /* texto secundário */
   --fio: #8F928C;          /* cinza do contorno das peças */
   --lilas: #C7A4EE;        /* nome, linha 1 */
   --lilas-2: #AE88E0;      /* nome, linha 2 */
-  --lilas-claro: #E8DCF7;  /* fundos de botão */
+  --lilas-3: #9468D2;      /* rabisco mais escuro */
+  --lilas-claro: #FBF8FE;  /* fundos de botão */
   --lilas-escuro: #6B3FA2; /* links e destaques legíveis */
-  --linha: #DDD1EA;        /* divisórias */
+  --linha: #D2BEEA;        /* divisórias */
   --largura: 68rem;
   --margem: clamp(1.1rem, 4.5vw, 3rem);
 }
@@ -64,28 +65,51 @@ a:hover { color: var(--tinta); }
   display: block; width: min(100%, 50rem); height: auto; overflow: visible;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.assinatura .linha {
-  font-family: "Archivo Black", "Arial Black", sans-serif;
-  font-size: 200px;
+.assinatura text { font-family: "Archivo Black", "Arial Black", sans-serif; font-size: 200px; }
+
+/* Contorno cinza, como o filamento que contorna as peças. No fim, a cor lisa por dentro. */
+.assinatura .contorno {
   stroke: var(--fio);
   stroke-width: 7;
   stroke-linejoin: round;
   stroke-linecap: round;
   stroke-dasharray: 1700;
 }
-.assinatura .linha-1 { fill: var(--lilas); }
-.assinatura .linha-2 { fill: var(--lilas-2); }
+.linha-1 .contorno { fill: var(--lilas); }
+.linha-2 .contorno { fill: var(--lilas-2); }
 
-/* O nome é "desenhado" como uma peça de caneta 3D: contorno cinza, depois o preenchimento lilás.
-   A classe .desenhar é posta pelo script quando o nome aparece na tela, ou ao tocar nele. */
-.anima .assinatura:not(.desenhar) .linha { stroke-dashoffset: 1700; fill-opacity: 0; }
-.assinatura.desenhar .linha {
-  animation: contorno 2.2s cubic-bezier(.45, 0, .3, 1) both,
-             preencher .8s 1.8s ease-out both;
+/* Rabiscos de lápis inclinados, em dois tons de lilás (aparecem enquanto o nome é pintado). */
+.assinatura .rabisco {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1000;
 }
-.assinatura.desenhar .linha-2 { animation-delay: .45s, 2.2s; }
-@keyframes contorno { from { stroke-dashoffset: 1700; } to { stroke-dashoffset: 0; } }
-@keyframes preencher { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+.assinatura .r1 { stroke-width: 15; }
+.assinatura .r2 { stroke-width: 9; opacity: .9; }
+.linha-1 .r1 { stroke: var(--lilas); }
+.linha-1 .r2 { stroke: var(--lilas-2); }
+.linha-2 .r1 { stroke: var(--lilas-2); }
+.linha-2 .r2 { stroke: var(--lilas-3); }
+
+/* Sequência: traça o contorno, rabisca colorindo e, no fim, a cor fica uniforme.
+   A classe .desenhar é posta pelo script quando o nome aparece na tela, ou ao tocar nele. */
+.anima .assinatura:not(.desenhar) .contorno { stroke-dashoffset: 1700; fill-opacity: 0; }
+.anima .assinatura:not(.desenhar) .rabisco { stroke-dashoffset: 1000; }
+
+.assinatura.desenhar .contorno {
+  animation: tracar 1.2s cubic-bezier(.45, 0, .3, 1) both,
+             uniformizar .6s 2.5s ease-out both;
+}
+.assinatura.desenhar .r1 { animation: colorir 1.4s .9s cubic-bezier(.4, 0, .6, 1) both; }
+.assinatura.desenhar .r2 { animation: colorir 1.1s 1.5s cubic-bezier(.4, 0, .6, 1) both; }
+.assinatura.desenhar .linha-2 .contorno { animation-delay: .4s, 3.3s; }
+.assinatura.desenhar .linha-2 .r1 { animation-delay: 1.5s; animation-duration: 1.6s; }
+.assinatura.desenhar .linha-2 .r2 { animation-delay: 2.2s; animation-duration: 1.2s; }
+
+@keyframes tracar { from { stroke-dashoffset: 1700; } to { stroke-dashoffset: 0; } }
+@keyframes colorir { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+@keyframes uniformizar { from { fill-opacity: 0; } to { fill-opacity: 1; } }
 
 .descricao {
   margin: 1.4rem 0 0;
@@ -131,7 +155,7 @@ h2 {
   display: block; width: 100%; height: auto;
   border: 3px solid var(--fio);
   border-radius: 18px;
-  background: #DCD6E2;
+  background: #DCD3E6;
   transition: border-color .2s;
 }
 .obra-link:hover img { border-color: var(--lilas-2); }

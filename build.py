@@ -167,29 +167,73 @@ def preparar_imagem(arquivo: str) -> dict | None:
 # ---------------------------------------------------------------- nome em destaque
 
 def assinatura_svg(linhas: list[str], nome: str) -> str:
-    """Desenha o nome como SVG, medindo a largura real de cada linha na fonte."""
+    """Desenha o nome como SVG: contorno cinza + preenchimento em rabiscos (como lápis colorindo).
+
+    Mede cada linha na própria fonte para gerar os rabiscos do tamanho certo.
+    """
+    import random
     from fontTools.ttLib import TTFont
 
     fonte = TTFont(RAIZ / "assets" / "fontes" / "archivo-black.woff")
     unidades = fonte["head"].unitsPerEm
     mapa = fonte.getBestCmap()
     larguras = fonte["hmtx"].metrics
+    glifos = fonte["glyf"]
     tamanho, entrelinha, margem = 200, 178, 8
+    escala = tamanho / unidades
+    sorte = random.Random(7)  # rabiscos "à mão", mas sempre iguais a cada geração
 
-    def largura(texto: str) -> float:
-        return sum(larguras[mapa[ord(c)]][0] for c in texto if ord(c) in mapa) * tamanho / unidades
+    def medir(texto: str) -> tuple[float, float, float]:
+        largura, baixo, alto = 0, 0, 0
+        for c in texto:
+            g = mapa.get(ord(c))
+            if not g:
+                continue
+            largura += larguras[g][0]
+            glifo = glifos[g]
+            if hasattr(glifo, "yMax"):
+                alto, baixo = max(alto, glifo.yMax), min(baixo, glifo.yMin)
+        return largura * escala, baixo * escala, alto * escala
 
-    maior = max(largura(l) for l in linhas)
+    def rabisco(x0: float, x1: float, topo: float, fundo: float, passo: float, desvio: float, inicio: float) -> str:
+        """Vaivém inclinado, como lápis colorindo (desvio = quanto o traço se inclina para a direita)."""
+        pontos, n = [], 0
+        x = x0 + min(0.0, desvio) - passo + inicio
+        while x < x1 + max(0.0, desvio) + passo:
+            if n % 2 == 0:
+                px, py = x, topo
+            else:
+                px, py = x - desvio, fundo
+            pontos.append(f"{px + sorte.uniform(-3, 3):.1f} {py + sorte.uniform(-6, 6):.1f}")
+            x += passo * sorte.uniform(0.85, 1.15)
+            n += 1
+        return "M" + " L".join(pontos)
+
+    medidas = [medir(l) for l in linhas]
+    maior = max(m[0] for m in medidas)
     altura = entrelinha * (len(linhas) - 1) + tamanho * 0.74 + margem * 2 + 4
-    partes = "".join(
-        f'<text x="{margem}" y="{margem + tamanho * 0.72 + i * entrelinha:.0f}" '
-        f'class="linha linha-{i + 1}">{esc(l)}</text>'
-        for i, l in enumerate(linhas)
-    )
+    fonte_attr = 'font-family="Archivo Black, Arial Black, sans-serif" font-size="200"'
+    cortes, grupos = [], []
+    for i, (linha, (largura, baixo, alto)) in enumerate(zip(linhas, medidas), start=1):
+        base = margem + tamanho * 0.72 + (i - 1) * entrelinha
+        topo, fundo = base - alto - 8, base - baixo + 8
+        x0, x1 = margem - 8, margem + largura + 8
+        texto = esc(linha)
+        cortes.append(f'<clipPath id="corte-{i}"><text x="{margem}" y="{base:.0f}" {fonte_attr}>{texto}</text></clipPath>')
+        grupos.append(
+            f'<g class="linha linha-{i}">'
+            f'<g clip-path="url(#corte-{i})">'
+            f'<path class="rabisco r1" pathLength="1000" d="{rabisco(x0, x1, topo, fundo, 17, (fundo - topo) * 0.8, 0)}"/>'
+            f'<path class="rabisco r2" pathLength="1000" d="{rabisco(x0, x1, topo, fundo, 23, (fundo - topo) * 0.7, 9)}"/>'
+            f'</g>'
+            f'<text class="contorno" x="{margem}" y="{base:.0f}" {fonte_attr}>{texto}</text>'
+            f'</g>'
+        )
     return (
         f'<svg class="assinatura" viewBox="0 0 {maior + margem * 2:.0f} {altura:.0f}" '
         f'role="img" aria-labelledby="titulo-nome">'
-        f'<title id="titulo-nome">{esc(nome)}</title>{partes}</svg>'
+        f'<title id="titulo-nome">{esc(nome)}</title>'
+        f'<defs>{"".join(cortes)}</defs>{"".join(grupos)}</svg>'
     )
 
 
