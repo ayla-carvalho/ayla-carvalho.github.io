@@ -1,0 +1,31 @@
+# Configurações gerais do site da Ayla.
+# Depois de editar, salve: o site é refeito sozinho no GitHub.
+
+[site]
+nome = "Ayla Carvalho"
+# Como o nome aparece em destaque no topo (uma linha por item).
+nome_linhas = ["Ayla", "Carvalho"]
+descricao = "Esculturas em 3D e pintura."
+# Endereço final do site (usado na prévia ao compartilhar em redes sociais).
+endereco = ""
+# E-mail de contato. Deixe vazio ("") para não mostrar.
+contato = ""
+# WhatsApp do "Fale conosco": só números, com 55 + DDD. Não aparece escrito no site.
+# Deixe vazio ("") para esconder o botão.
+whatsapp = "5561993696537"
+mensagem_whatsapp = "Olá! Vi o site da Ayla e gostaria de conversar."
+
+# Texto da seção "Sobre". Pode ter vários parágrafos (linha em branco separa).
+sobre = """
+A Ayla cria esculturas com caneta 3D ou colore itens feitos em impressora 3D. Também faz pinturas, e uma delas virou capa de jornal.
+"""
+
+# Nomes das seções, como aparecem no site.
+[secoes]
+obras_3d = "Obras em 3D"
+pinturas = "Pinturas"
+participacoes = "Participações especiais"
+sobre = "Sobre"
+# Texto mostrado enquanto uma seção de obras estiver vazia.
+vazio_obras_3d = "Em breve, as esculturas da Ayla."
+vazio_pinturas = "Em breve, as pinturas da Ayla."

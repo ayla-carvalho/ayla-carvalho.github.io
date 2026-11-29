@@ -1,0 +1,209 @@
+/* Site da Ayla — lilás (a cor favorita dela) com o cinza do contorno das peças. */
+
+@font-face {
+  font-family: "Archivo Black";
+  src: url("fontes/archivo-black.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("fontes/dm-sans.woff") format("woff");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+:root {
+  --fundo: #F6F3F9;        /* quase branco, com um toque de lilás */
+  --tinta: #241B2F;        /* texto */
+  --suave: #5F5669;        /* texto secundário */
+  --fio: #8F928C;          /* cinza do contorno das peças */
+  --lilas: #C7A4EE;        /* nome, linha 1 */
+  --lilas-2: #AE88E0;      /* nome, linha 2 */
+  --lilas-claro: #E8DCF7;  /* fundos de botão */
+  --lilas-escuro: #6B3FA2; /* links e destaques legíveis */
+  --linha: #DDD1EA;        /* divisórias */
+  --largura: 68rem;
+  --margem: clamp(1.1rem, 4.5vw, 3rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--lilas-escuro); text-underline-offset: .18em; text-decoration-thickness: 2px; }
+a:hover { color: var(--tinta); }
+:focus-visible { outline: 3px solid var(--lilas-escuro); outline-offset: 3px; border-radius: 6px; }
+
+.pular {
+  position: absolute; left: var(--margem); top: -4rem;
+  background: var(--tinta); color: var(--fundo); padding: .5rem .9rem; border-radius: 8px;
+}
+.pular:focus { top: 1rem; }
+
+/* ---------------------------------------------------------------- topo */
+
+.topo {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: clamp(2.5rem, 9vw, 6.5rem) var(--margem) clamp(2rem, 5vw, 3.5rem);
+}
+.topo h1 { margin: 0; line-height: 0; }
+
+.assinatura {
+  display: block; width: min(100%, 50rem); height: auto; overflow: visible;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.assinatura .linha {
+  font-family: "Archivo Black", "Arial Black", sans-serif;
+  font-size: 200px;
+  stroke: var(--fio);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1700;
+}
+.assinatura .linha-1 { fill: var(--lilas); }
+.assinatura .linha-2 { fill: var(--lilas-2); }
+
+/* O nome é "desenhado" como uma peça de caneta 3D: contorno cinza, depois o preenchimento lilás.
+   A classe .desenhar é posta pelo script quando o nome aparece na tela, ou ao tocar nele. */
+.anima .assinatura:not(.desenhar) .linha { stroke-dashoffset: 1700; fill-opacity: 0; }
+.assinatura.desenhar .linha {
+  animation: contorno 2.2s cubic-bezier(.45, 0, .3, 1) both,
+             preencher .8s 1.8s ease-out both;
+}
+.assinatura.desenhar .linha-2 { animation-delay: .45s, 2.2s; }
+@keyframes contorno { from { stroke-dashoffset: 1700; } to { stroke-dashoffset: 0; } }
+@keyframes preencher { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+
+.descricao {
+  margin: 1.4rem 0 0;
+  font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+  font-weight: 500;
+  max-width: 30ch;
+}
+
+.menu { display: flex; flex-wrap: wrap; gap: .35rem 1.4rem; margin-top: 1.25rem; }
+.menu a { color: var(--lilas-escuro); font-weight: 600; text-decoration: none; }
+.menu a:hover { color: var(--tinta); text-decoration: underline; }
+
+/* ---------------------------------------------------------------- seções */
+
+main { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+.secao { padding: clamp(1.5rem, 4vw, 2.5rem) 0 clamp(2.5rem, 6vw, 4rem); scroll-margin-top: 1rem; }
+.secao + .secao { border-top: 3px solid var(--linha); }
+
+h2 {
+  font-family: "Archivo Black", "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  margin: 0 0 1.25rem;
+}
+
+.vazio { color: var(--suave); font-size: 1.1rem; margin: 0; }
+
+/* ---------------------------------------------------------------- galeria */
+
+.obras {
+  list-style: none; margin: 0; padding: 0;
+  columns: 2; column-gap: clamp(.85rem, 2.5vw, 1.75rem);
+}
+@media (min-width: 760px) { .obras { columns: 3; } }
+
+.obra { break-inside: avoid; margin: 0 0 clamp(1.25rem, 3vw, 2rem); }
+
+.obra-link { display: block; border-radius: 18px; }
+.obra img {
+  display: block; width: 100%; height: auto;
+  border: 3px solid var(--fio);
+  border-radius: 18px;
+  background: #DCD6E2;
+  transition: border-color .2s;
+}
+.obra-link:hover img { border-color: var(--lilas-2); }
+
+.obra h3 { font-size: 1rem; font-weight: 700; line-height: 1.3; margin: .65rem .2rem 0; }
+.obra p { font-size: .9rem; line-height: 1.4; color: var(--suave); margin: .15rem .2rem 0; }
+.obra .data { color: var(--lilas-escuro); font-weight: 500; }
+
+/* ---------------------------------------------------------------- participações */
+
+.participacao { display: grid; gap: 1.25rem; align-items: center; max-width: 52rem; }
+.participacao + .participacao { margin-top: 2rem; }
+@media (min-width: 620px) { .participacao.com-imagem { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } }
+.participacao img { width: 100%; height: auto; border: 3px solid var(--fio); border-radius: 18px; display: block; }
+.participacao h3 { font-size: 1.2rem; line-height: 1.3; margin: 0; }
+.participacao .data { margin: .1rem 0 .5rem; color: var(--lilas-escuro); font-weight: 500; font-size: .95rem; }
+.participacao p { margin: 0 0 1rem; max-width: 46ch; }
+
+.botao {
+  display: inline-block; font-weight: 700; text-decoration: none;
+  color: var(--tinta); background: var(--lilas-claro);
+  border: 2px solid var(--tinta); border-radius: 999px; padding: .5rem 1.15rem;
+}
+.botao:hover { background: var(--lilas); color: var(--tinta); }
+
+/* ---------------------------------------------------------------- sobre */
+
+.texto { max-width: 38rem; font-size: 1.125rem; }
+.texto p { margin: 0 0 1rem; }
+.fale { margin-top: 2rem; }
+.fale h3 { font-size: 1.2rem; line-height: 1.3; margin: 0 0 .75rem; }
+.fale .email { margin: 1rem 0 0; }
+
+.rodape {
+  max-width: var(--largura); margin: 0 auto;
+  padding: 2rem var(--margem) 3rem;
+  color: var(--suave); font-size: .9rem;
+}
+
+/* ---------------------------------------------------------------- visor (obra ampliada) */
+
+.visor {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: rgba(30, 22, 40, .97); color: #F1ECF6;
+}
+.visor::backdrop { background: rgba(30, 22, 40, .6); }
+.visor[open] { display: grid; place-items: center; }
+
+.visor figure { margin: 0; padding: 4rem 1rem 1.5rem; max-width: 100%; text-align: center; }
+.visor img {
+  max-width: min(92vw, 64rem); max-height: 74dvh; width: auto; height: auto;
+  border: 3px solid var(--fio); border-radius: 18px; display: block; margin: 0 auto;
+}
+.visor figcaption { margin-top: 1rem; display: grid; gap: .15rem; max-width: 36rem; margin-inline: auto; }
+.visor-titulo { font-size: 1.15rem; }
+.visor-legenda { color: #CDB8EC; font-size: .95rem; }
+.visor-descricao { font-size: .98rem; }
+
+.visor button {
+  position: absolute; font: 700 2rem/1 "DM Sans", sans-serif;
+  width: 3rem; height: 3rem; border-radius: 50%;
+  border: 2px solid var(--fio); background: rgba(36, 27, 47, .85); color: #F1ECF6; cursor: pointer;
+}
+.visor button:hover { border-color: var(--lilas); }
+.visor button[hidden] { display: none; }
+.visor-fechar { top: 1rem; right: 1rem; }
+.visor-anterior { left: .75rem; top: 50%; transform: translateY(-50%); }
+.visor-proxima { right: .75rem; top: 50%; transform: translateY(-50%); }
+@media (max-width: 640px) {
+  .visor-anterior, .visor-proxima { top: auto; bottom: 1rem; transform: none; }
+  .visor-anterior { left: calc(50% - 3.5rem); }
+  .visor-proxima { right: calc(50% - 3.5rem); }
+  .visor figure { padding-bottom: 5rem; }
+}
