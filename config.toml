@@ -5,7 +5,7 @@
 nome = "Ayla Carvalho"
 # Como o nome aparece em destaque no topo (uma linha por item).
 nome_linhas = ["Ayla", "Carvalho"]
-descricao = "Esculturas em 3D e pintura."
+descricao = "Portfólio de esculturas em 3D e pintura."
 # Endereço final do site (usado na prévia ao compartilhar em redes sociais).
 endereco = "https://ayla-carvalho.github.io"
 # E-mail de contato. Deixe vazio ("") para não mostrar.
