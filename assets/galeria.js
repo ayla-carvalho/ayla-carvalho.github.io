@@ -45,7 +45,7 @@
     img.src = link.getAttribute("href");
     img.width = link.dataset.largura;
     img.height = link.dataset.altura;
-    img.alt = link.querySelector("img").alt;
+    img.alt = link.dataset.alt || "";
     titulo.textContent = link.dataset.titulo;
     legenda.textContent = link.dataset.legenda;
     descricao.textContent = link.dataset.descricao;
@@ -56,8 +56,11 @@
     link.addEventListener("click", function (e) {
       e.preventDefault();
       origem = link;
-      // navega só entre as obras da mesma seção
-      atual = Array.prototype.slice.call(link.closest(".obras").querySelectorAll(".obra-link"));
+      // num livro, folheia as páginas dele; senão, navega entre as obras da mesma seção
+      var livro = link.closest(".livro");
+      atual = Array.prototype.slice.call(
+        livro ? livro.querySelectorAll(".pagina") : link.closest(".obras").querySelectorAll(".obra-link")
+      );
       mostrar(atual.indexOf(link));
       visor.showModal();
     });

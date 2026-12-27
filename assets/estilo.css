@@ -164,6 +164,18 @@ h2 {
 .obra p { font-size: .9rem; line-height: 1.4; color: var(--suave); margin: .15rem .2rem 0; }
 .obra .data { color: var(--lilas-escuro); font-weight: 500; }
 
+/* ---------------------------------------------------------------- livros */
+
+.obras.livros { columns: 1; }
+@media (min-width: 620px) { .obras.livros { columns: 2; } }
+/* Capa com páginas empilhadas atrás: mostra que é um livro para folhear. */
+.livro img {
+  box-shadow: 7px 7px 0 -3px var(--fundo), 7px 7px 0 0 var(--fio),
+              14px 14px 0 -3px var(--fundo), 14px 14px 0 0 var(--fio);
+}
+.livro { padding: 0 14px 0 0; }
+.livro h3 { margin-top: 1.1rem; }
+
 /* ---------------------------------------------------------------- participações */
 
 .participacao { display: grid; gap: 1.25rem; align-items: center; max-width: 52rem; }

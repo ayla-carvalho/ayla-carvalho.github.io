@@ -6,7 +6,7 @@ Uso:
 
 Lê:
     config.toml         textos gerais (nome, descrição, sobre, nomes das seções)
-    obras.csv           uma linha por obra (tipo 3D ou pintura)
+    obras.csv           uma linha por obra (tipo 3D, pintura ou livro; num livro, uma linha por página)
     participacoes.csv   uma linha por participação especial
     desenhos/           fotos originais das obras
     modelo.html         esqueleto da página
@@ -255,7 +255,7 @@ def html_obras(obras: list[dict], vazio: str) -> str:
         <li class="obra">
           <a class="obra-link" href="{img['grande']}"
              data-titulo="{esc(o['titulo'])}" data-legenda="{esc(legenda)}"
-             data-descricao="{esc(o['descricao'])}"
+             data-descricao="{esc(o['descricao'])}" data-alt="{esc(alt)}"
              data-largura="{img['gw']}" data-altura="{img['gh']}">
             <img src="{img['mini']}" width="{img['pw']}" height="{img['ph']}"
                  alt="{esc(alt)}" loading="lazy" decoding="async">
@@ -263,6 +263,43 @@ def html_obras(obras: list[dict], vazio: str) -> str:
           {titulo}{tecnica}{quando}
         </li>""")
     return f'<ul class="obras">{"".join(itens)}\n      </ul>'
+
+
+def html_livros(livros: list[dict]) -> str:
+    """Cada livro vira um card com a capa; ao abrir, folheia todas as páginas no visor."""
+    itens = []
+    for livro in livros:
+        paginas, total = livro["paginas"], len(livro["paginas"])
+        capa = paginas[0]
+        extenso = data_por_extenso(livro["data"])
+        tipo = livro["tecnica"] or "Livro ilustrado"
+        resumo = f"{tipo}, {total} página{'s' if total > 1 else ''}"
+        quando = f'<p class="data">{html_data(livro["data"], curta=True)}</p>' if livro["data"] else ""
+        links = []
+        for i, img in enumerate(paginas, start=1):
+            classe = "obra-link pagina" if i == 1 else "pagina"
+            nome_pagina = "Capa" if i == 1 else f"Página {i} de {total}"
+            legenda = ", ".join(p for p in (nome_pagina, extenso if i == 1 else "") if p)
+            alt = f"{livro['titulo']}, {nome_pagina.lower()}"
+            miniatura = (
+                f'<img src="{img["mini"]}" width="{img["pw"]}" height="{img["ph"]}" '
+                f'alt="{esc(alt)}" loading="lazy" decoding="async">'
+                if i == 1 else ""
+            )
+            links.append(
+                f'<a class="{classe}" href="{img["grande"]}"{" hidden" if i > 1 else ""} '
+                f'data-titulo="{esc(livro["titulo"])}" data-legenda="{esc(legenda)}" '
+                f'data-descricao="{esc(livro["descricao"] if i == 1 else "")}" data-alt="{esc(alt)}" '
+                f'data-largura="{img["gw"]}" data-altura="{img["gh"]}">{miniatura}</a>'
+            )
+        itens.append(f"""
+        <li class="obra livro">
+          {"".join(links)}
+          <h3>{esc(livro['titulo'])}</h3>
+          <p class="tecnica">{esc(resumo)}</p>
+          {quando}
+        </li>""")
+    return f'<ul class="obras livros">{"".join(itens)}\n      </ul>'
 
 
 def html_participacoes(itens: list[dict]) -> str:
@@ -313,6 +350,7 @@ def main() -> int:
 
     # Obras
     obras_3d, pinturas = [], []
+    livros: dict[str, dict] = {}
     for n, linha in ler_planilha("obras.csv"):
         arquivo = linha.get("arquivo", "")
         if not arquivo:
@@ -322,8 +360,19 @@ def main() -> int:
             avisos.append(f"obras.csv linha {n}: '{arquivo}' não está na pasta desenhos/ (obra pulada)")
             continue
         tipo = simplificar(linha.get("tipo", ""))
+        if tipo in ("livro", "livros"):
+            titulo = linha.get("titulo", "") or "Livro sem título"
+            livro = livros.setdefault(simplificar(titulo), {
+                "titulo": titulo, "tecnica": "", "data": None, "descricao": "", "paginas": [],
+            })
+            livro["paginas"].append(img)
+            livro["tecnica"] = livro["tecnica"] or linha.get("tecnica", "")
+            livro["descricao"] = livro["descricao"] or linha.get("descricao", "")
+            if not livro["data"]:
+                livro["data"] = ler_data(linha.get("data", ""), f"obras.csv linha {n}")
+            continue
         if tipo not in ("3d", "pintura", "pinturas", "obra"):
-            avisos.append(f"obras.csv linha {n}: tipo '{linha.get('tipo')}' desconhecido; use 3D ou pintura (considerei 3D)")
+            avisos.append(f"obras.csv linha {n}: tipo '{linha.get('tipo')}' desconhecido; use 3D, pintura ou livro (considerei 3D)")
         obra = {
             "titulo": linha.get("titulo", ""),
             "tecnica": linha.get("tecnica", ""),
@@ -334,6 +383,7 @@ def main() -> int:
         (pinturas if tipo.startswith("pintura") else obras_3d).append(obra)
     obras_3d.sort(key=ordem_por_data)
     pinturas.sort(key=ordem_por_data)
+    lista_livros = sorted(livros.values(), key=ordem_por_data)
 
     # Participações
     participacoes = []
@@ -375,6 +425,8 @@ def main() -> int:
         ("obras-3d", t3d, html_obras(obras_3d, nomes.get("vazio_obras_3d", "Em breve."))),
         ("pinturas", tpin, html_obras(pinturas, nomes.get("vazio_pinturas", "Em breve."))),
     ]
+    if lista_livros:
+        secoes.append(("livros", nomes.get("livros", "Livros ilustrados"), html_livros(lista_livros)))
     if participacoes:
         secoes.append(("participacoes", tpart, html_participacoes(participacoes)))
     secoes.append(("sobre", tsobre, sobre))
@@ -401,7 +453,7 @@ def main() -> int:
     (SAIDA / ".nojekyll").write_text("")
 
     print(f"Site gerado em {SAIDA}: {len(obras_3d)} obra(s) em 3D, {len(pinturas)} pintura(s), "
-          f"{len(participacoes)} participação(ões).")
+          f"{len(lista_livros)} livro(s), {len(participacoes)} participação(ões).")
     for a in avisos:
         print("  aviso:", a)
     return 0

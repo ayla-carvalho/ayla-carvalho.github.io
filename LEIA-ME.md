@@ -67,6 +67,17 @@ Só duas planilhas mudam no dia a dia:
 - **Seção vazia:** mostra "Em breve…". O texto pode ser trocado no `config.toml`.
 - **Remover:** apague a linha do CSV. A foto pode continuar na pasta.
 
+### Adicionar um livro ilustrado
+Cada página do livro é uma foto e uma linha em `obras.csv`, todas com tipo `livro` e o **mesmo título**.
+A ordem das linhas é a ordem das páginas, e a primeira linha é a capa:
+```
+meu-livro-01.jpg,livro,Meu livro,Livro ilustrado,12/2026,"Frase curta sobre o livro."
+meu-livro-02.jpg,livro,Meu livro,,,
+meu-livro-03.jpg,livro,Meu livro,,,
+```
+A seção "Livros ilustrados" aparece sozinha quando existe pelo menos um livro.
+Ao tocar na capa, o visitante folheia as páginas.
+
 ### Adicionar uma participação especial
 Acrescente uma linha em `participacoes.csv`:
 ```
