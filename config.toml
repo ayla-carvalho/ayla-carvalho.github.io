@@ -23,9 +23,10 @@ A Ayla cria esculturas com caneta 3D ou colore itens feitos em impressora 3D. Ta
 # Nomes das seções, como aparecem no site.
 [secoes]
 obras_3d = "Obras em 3D"
-pinturas = "Pinturas"
+pinturas = "Desenhos e pinturas"
+livros = "Livros ilustrados"
 participacoes = "Participações especiais"
 sobre = "Sobre"
 # Texto mostrado enquanto uma seção de obras estiver vazia.
 vazio_obras_3d = "Em breve, as esculturas da Ayla."
-vazio_pinturas = "Em breve, as pinturas da Ayla."
+vazio_pinturas = "Em breve, os desenhos e pinturas da Ayla."
